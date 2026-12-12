@@ -1,0 +1,66 @@
+name: OIDC connection test
+on: workflow_dispatch
+permissions: {}
+jobs:
+  verify:
+    if: github.repository_id == '1493688066' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [plan, production]
+    environment: ${{ matrix.target }}
+    permissions:
+      id-token: write
+    env:
+      TARGET: ${{ matrix.target }}
+      AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+      AWS_REGION: eu-north-1
+      CLIENT: ${{ vars.AZURE_CLIENT_ID }}
+      TENANT: ${{ vars.AZURE_TENANT_ID }}
+      SUBSCRIPTION: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - name: Verify federated identities and application state metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -f "$tmp/aws.jwt"; az account clear >/dev/null 2>&1 || true' EXIT
+          export AZURE_CONFIG_DIR="$tmp/azure"
+          export AWS_WEB_IDENTITY_TOKEN_FILE="$tmp/aws.jwt"
+          export AWS_ROLE_SESSION_NAME="github-${GITHUB_RUN_ID}"
+          role="cloud-study-hub-ci-$TARGET"
+          [[ "$AWS_ROLE_ARN" == "arn:aws:iam::906635433820:role/$role" ]]
+          [[ "$TENANT" == b8b7ef8c-e69e-47a0-a46a-64c5436ee347 && "$SUBSCRIPTION" == 3a67a7fc-a22b-49ba-ad1b-0188781c78d1 ]]
+          case "$TARGET" in
+            plan) [[ "$CLIENT" == aa0f62fd-a385-401a-9fa7-ca85981b7673 ]] ;;
+            production) [[ "$CLIENT" == 5e18dae9-4151-44ab-a0ee-4d5ed3b1f107 ]] ;;
+            *) exit 1 ;;
+          esac
+          jwt() {
+            curl --fail --silent --show-error -G -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              --data-urlencode "audience=$1" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -er .value
+          }
+          # The cloud exchanges validate the JWT signatures and the configured sub/aud.
+          jwt sts.amazonaws.com > "$AWS_WEB_IDENTITY_TOKEN_FILE"
+          actual=$(aws sts get-caller-identity --query Arn --output text)
+          [[ "$actual" == "arn:aws:sts::906635433820:assumed-role/$role/$AWS_ROLE_SESSION_NAME" ]]
+          key=application/aws/terraform.tfstate
+          count=$(aws s3api list-objects-v2 --bucket cloud-study-hub-tf-state-1jzpe9no --prefix "$key" --query "length(Contents[?Key=='$key'] || \`[]\`)" --output text)
+          if [[ "$count" == 1 ]]; then
+            aws s3api head-object --bucket cloud-study-hub-tf-state-1jzpe9no --key "$key" >/dev/null
+          else
+            [[ "$count" == 0 ]]
+          fi
+          echo "AWS identity verified; matching state objects: $count"
+          assertion=$(jwt api://AzureADTokenExchange)
+          az login --service-principal --username "$CLIENT" --tenant "$TENANT" --federated-token "$assertion" --output none 2>/dev/null
+          unset assertion
+          az account set --subscription "$SUBSCRIPTION"
+          az account show -o json | jq -e --arg c "$CLIENT" --arg t "$TENANT" --arg s "$SUBSCRIPTION" \
+            '.id==$s and .tenantId==$t and .user.name==$c and .user.type=="servicePrincipal"' >/dev/null
+          exists=$(az storage blob exists --account-name cshstate1jzpe9no --container-name tfstate --name application/azure/terraform.tfstate --auth-mode login --query exists -o tsv)
+          [[ "${exists,,}" == true || "${exists,,}" == false ]]
+          echo "Azure identity verified; state blob exists: $exists"
