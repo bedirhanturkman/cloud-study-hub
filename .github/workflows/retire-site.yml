@@ -1,0 +1,86 @@
+name: Retire verified site
+on:
+  pull_request:
+    branches: [main]
+    paths: [.github/workflows/retire-site.yml]
+  workflow_dispatch:
+    inputs:
+      digest:
+        required: true
+        type: string
+permissions: {}
+concurrency: cloud-study-hub-site
+jobs:
+  releases:
+    if: github.repository == 'bedirhanturkman/cloud-study-hub' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'cleanup/site-retirement') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      hashes: ${{ steps.build.outputs.hashes }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.15.0
+      - id: build
+        env:
+          VITE_API_URL: https://rchuarhr1l.execute-api.eu-north-1.amazonaws.com
+          VITE_API_SCOPE: api://10380d0a-d824-41c7-98b2-196065584989/access_as_user
+          VITE_FRONTEND_CLIENT_ID: 06c44ea5-1b0f-435b-8bee-415ec232151b
+        run: |
+          set -euo pipefail
+          export VITE_GA4_ID
+          VITE_GA4_ID=$(curl -fsS https://cshweb1jzpe9no.z16.web.core.windows.net/assets/index-D_mMVZN1.js | grep -oE 'G-[A-Z0-9]{10}' | sort -u)
+          [[ $(printf %s "$VITE_GA4_ID" | sha256sum | cut -d' ' -f1) == '4d6402c98b3a47c02980419dbd4f705a501777f7697a2824beec0f04b6742d0e' ]]
+          for rev in 68df23766fecb150117965b3b598ef841dc4fc35 8a43576e05bd39d3d49c1a64dbe4ec90947253bd; do
+            git worktree add --detach "$RUNNER_TEMP/$rev" "$rev"
+            (cd "$RUNNER_TEMP/$rev/frontend"; npm ci; npm run build; cd dist; sha256sum index.html assets/* >> "$RUNNER_TEMP/hashes")
+          done
+          echo "hashes=$(jq -Rn '[inputs|split("  ")|{key:.[1],value:.[0]}]|from_entries' -c < "$RUNNER_TEMP/hashes")" >> "$GITHUB_OUTPUT"
+  verify:
+    needs: releases
+    environment: ${{ github.event_name == 'workflow_dispatch' && 'production' || 'plan' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - env:
+          HASHES: ${{ needs.releases.outputs.hashes }}
+          EXPECTED: ${{ inputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--account-name cshweb1jzpe9no --container-name '$web' --auth-mode login --only-show-errors)
+          inventory() {
+            az storage blob list "${args[@]}" --num-results '*' --include vsd -o json | jq -cS 'sort_by(.name)|map({name,etag:.properties.etag,size:.properties.contentLength,deleted,snapshot,versionId})'
+          }
+          list=$(inventory)
+          jq -c --argjson h "$HASHES" '{count:length,history:map(select(.deleted or .snapshot or .versionId))|length,known:map(select($h[.name]!=null))|length,js:map(select(.name|endswith(".js")))|length}' <<< "$list"
+          jq -e --argjson h "$HASHES" 'length == 4 and (map(.name)|unique|length)==4 and all(.[]; (.deleted|not) and .snapshot==null and .versionId==null and (.etag|length)>0 and .size<2000000 and (.name|test("^(index[.]html|assets/index-[A-Za-z0-9_-]+[.](css|js))$")) and $h[.name]!=null)' <<< "$list" >/dev/null
+          for i in 0 1 2 3; do
+            name=$(jq -r ".[$i].name" <<< "$list")
+            etag=$(jq -r ".[$i].etag" <<< "$list")
+            az storage blob download "${args[@]}" --name "$name" --if-match "$etag" --file "$RUNNER_TEMP/$i" -o none
+            echo "Checking file $i"
+            [[ $(sha256sum "$RUNNER_TEMP/$i" | cut -d' ' -f1) == $(jq -r --arg n "$name" '.[$n]' <<< "$HASHES") ]]
+          done
+          digest=$(sha256sum <<< "$list" | cut -d' ' -f1)
+          echo "Verified four release files. Digest $digest"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main && "$EXPECTED" == "$digest" && "$(inventory)" == "$list" ]]
+            for i in 0 1 2 3; do
+              az storage blob delete "${args[@]}" --name "$(jq -r ".[$i].name" <<< "$list")" --if-match "$(jq -r ".[$i].etag" <<< "$list")" -o none
+            done
+            [[ "$(inventory)" == '[]' ]]
+          fi
