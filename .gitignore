@@ -6,6 +6,9 @@
 *.tfvars.json
 *.tfplan
 crash.log
+*.tfstate.backup
+.terraformrc
+terraform.rc
 
 # Secrets
 .env
@@ -15,6 +18,7 @@ crash.log
 *.key
 *.pfx
 credentials.json
+*.secret
 
 # Node.js
 node_modules/
@@ -28,3 +32,7 @@ __pycache__/
 # IDE
 .vscode/
 .idea/
+
+# Build and test reports
+coverage/
+reports/
