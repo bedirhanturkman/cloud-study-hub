@@ -1,6 +1,6 @@
-﻿# Cloud Study Hub
+# Cloud Study Hub
 
-A React study dashboard for managing tasks and private files. [Production deployment](docs/PROGRESS.md) is incomplete. The UI has not been published.
+A React study dashboard for managing tasks and private files. [Open the live dashboard](https://cshweb1jzpe9no.z16.web.core.windows.net/) with your tenant Microsoft account. See [release evidence and pending user tests](docs/PROGRESS.md).
 
 ## Architecture
 
@@ -27,11 +27,11 @@ The API issues a constrained presigned POST. The processor checks type and size,
 
 Operator Terraform stacks manage bootstrap, identity, auth and access separately. AWS uses locked encrypted S3 state and Azure uses an Entra-authenticated blob lease. The API shell was provisioned first to scope CI rights. GitHub reviewers, branch rules and variables are managed separately from application stacks. GA4 property and stream setup is manual.
 
-Contribute via feature branches and PRs. Install backend development requirements and run `python -m pytest -q backend/tests`. In frontend run `npm ci` then `npm run build`. Actions checks credentials, dependencies, tests, build and Terraform plans. Reviewed main deployments use OIDC and saved plans. Both workflows accept no changes or exactly the 13 approved AWS creates in the [recovery list](.github/recovery-aws-resources.txt). Publish only after AWS and HMAC verification.
+Contribute via feature branches and PRs. Install backend development requirements and run `python -m pytest -q backend/tests`. In frontend run `npm ci` then `npm run build`. Actions checks credentials, dependencies, tests, build and Terraform plans. Reviewed main deployments use OIDC and saved plans. The [release check](.github/check-release.sh) accepts no changes or exactly one JWT file deletion route and two code-only updates matching the reviewed ZIP digest. Apply reviewed runtime permissions separately before merging this feature. The first release used publish-site.yml after AWS deployment and HMAC initialization. SITE_PUBLISH_ENABLED is now true for subsequent successful main deployments with production review. Review the recovery guard before changing infrastructure.
 
 ## Costs and demo
 
-Target under USD 30 total. Light use with one secret and under 1 GB stored is estimated at USD 1-2 monthly depending on traffic, logs and versions. Alerts do not cap spending. AWS has a USD 5 budget. The separate [Azure budget](infra/budget/main.tf) is a proposal only, outside the application pipeline. Attach dated AWS Cost Explorer and Azure Cost Analysis screenshots covering the project period and both alert configurations. Evidence pending. Demo video link pending.
+Target under USD 30 total. Light use with one secret and under 1 GB stored is estimated at USD 1-2 monthly depending on traffic, logs and versions. Alerts do not cap spending. AWS has a USD 5 budget. The separate [Azure budget](infra/budget/main.tf) is active outside the application pipeline. It alerts Owners at USD 4 and USD 5 of actual monthly spending. Attach dated AWS Cost Explorer and Azure Cost Analysis screenshots covering the project period and both alert configurations. Evidence pending. Demo video link pending.
 
 ## Cleanup
 
