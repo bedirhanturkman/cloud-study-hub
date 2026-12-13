@@ -50,7 +50,9 @@ locals {
   read = [
     { Effect = "Allow", Action = ["s3:ListBucket", "s3:GetBucket*", "s3:GetEncryptionConfiguration", "s3:GetLifecycleConfiguration", "s3:GetAccelerateConfiguration", "s3:GetReplicationConfiguration", "s3:GetBucketObjectLockConfiguration"], Resource = local.bucket },
     { Effect = "Allow", Action = ["logs:DescribeLogGroups"], Resource = "*", Condition = { StringEquals = { "aws:RequestedRegion" = "eu-north-1" } } },
-    { Effect = "Allow", Action = ["logs:ListTagsForResource", "logs:ListTagsLogGroup"], Resource = local.logs },
+    { Effect = "Allow", Action = "logs:ListTagsLogGroup", Resource = local.logs },
+    { Effect = "Allow", Action = "logs:ListTagsForResource", Resource = [for arn in local.logs : trimsuffix(arn, ":*")] },
+    { Effect = "Allow", Action = "s3:ListTagsForResource", Resource = local.bucket },
     { Effect = "Allow", Action = ["secretsmanager:DescribeSecret", "secretsmanager:GetResourcePolicy"], Resource = local.secret },
     { Effect = "Allow", Action = ["lambda:GetPolicy", "lambda:GetFunctionCodeSigningConfig", "lambda:GetRuntimeManagementConfig"], Resource = local.functions }
   ]

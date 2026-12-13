@@ -101,3 +101,4 @@ jobs:
             [.resource_changes[]?.change.actions[]] |
             "Plan: \(map(select(. == "create")) | length) to add, \(map(select(. == "update")) | length) to change, \(map(select(. == "delete")) | length) to destroy."
           ' | tee -a "$GITHUB_STEP_SUMMARY"
+          bash ../../.github/check-release.sh "${{ matrix.cloud }}" "$plan"
