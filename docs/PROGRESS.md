@@ -1,5 +1,53 @@
 # Cloud Study Hub Progress
 
+## 2026-12-13 — English demo submitted for final review
+
+The author recorded and uploaded the [English demo](https://youtu.be/0km4QN41mso). The watch page resolved without sign-in, reported playable status and listed 9 minutes 27 seconds, within the ten-minute limit. This check did not review the full audiovisual content. It supersedes the earlier pending video entries.
+
+The public repository, five redacted evidence files, individual contribution and original assignment checklist were reviewed for [PR #3](https://github.com/bedirhanturkman/cloud-study-hub/pull/3). Local tests passed 13/13, the production build succeeded and the production dependency audit reported zero vulnerabilities. The Azure budget timing exception remains documented. The live environment is retained pending separate cleanup authorization.
+
+## 2026-12-13 — Submission evidence for draft PR #3
+
+Added redacted [AWS costs](evidence/aws-cost.png), [AWS verification and alerts](evidence/aws-budget.png), [Azure costs](evidence/azure-cost.png) and [Azure alerts](evidence/azure-budget.png). Portal totals round to zero on AWS and below USD 0.01 on Azure. The earlier API snapshots were USD 0.001 and USD 0.000089672 respectively. These figures have different reporting scopes and may lag. Azure alert timing remains an exception.
+
+The [GA4 screenshot](evidence/ga4-realtime.png) confirms all 21 events including 4 create_task, 6 complete_task and 2 upload_file. The author confirmed this is an individual project. The video link is still pending. Local checks passed 13 tests, frontend build and production dependency audit. AWS application, Azure application, Access and Budget validated and planned with no changes. No deployment or destructive operation was performed during evidence preparation.
+
+## 2026-12-13 — Budget recipient update verified
+
+The approved saved plan updated CloudStudyHub-Budget in place (0 added, 1 changed, 0 destroyed). Only contact_emails changed. The Azure API confirmed monthly USD 5, both enabled actual-cost thresholds at 80% and 100%, Owner retained and one matching explicit recipient per threshold. A locked follow-up plan returned no changes (exit 0). The process environment input and temporary plan were cleared. No production application changes. This verifies configuration, not actual delivery. Redact recipient details before sharing portal evidence.
+
+See [secure deployment input](../README.md#budget-recipient-for-operator-sessions) and [cleanup](SUBMISSION.md#cleanup).
+
+## 2026-12-13 — Budget recipient review before approval
+
+The operator completed AWS budget email verification and confirmed Verified status and all three thresholds in the portal. This verifies the subscription, not delivery of a threshold alert.
+
+Azure's live monthly USD 5 budget matched the original Terraform notifications. Actual 80% and 100% were enabled with Owner as the only contact role and no explicit emails or action groups. The operator has a direct subscription Owner assignment. The directory mail field was empty. Role-based delivery remains unverified.
+
+Proposed only: retain Owner and add one explicit recipient to both thresholds through a sensitive session input (TF_VAR_budget_alert_email). The budget stack now requires this input for planning. Formatting and validation passed. The preview showed one in-place budget update, zero creates and zero destroys. No address or saved plan was written to the repository. No apply or production changes. A future apply would store the recipient in Azure and protected Terraform state.
+
+## 2026-12-13 — Final user acceptance and submission review
+
+The operator reported successful Entra sessions, dashboard, task CRUD, progress and persistence, PDF processing, download, canceled deletion and permanent deletion with a second file visible immediately afterward. Realtime showed 21 events including 4 create_task, 6 complete_task and 2 upload_file. A screenshot is held by the operator. Payload inspection remains separate.
+
+See [verification](VERIFICATION.md) for the instructor checklist, telemetry and limits. Subsequent read-only inventory showed no table items, upload versions or markers. Earlier retention of the second file cannot be confirmed at this later snapshot. No user data or infrastructure was changed. AWS Budgets showed USD 0.001 and Azure USD 0.000089672. Cost Explorer daily estimates rounded to zero. Both monthly USD 5 alert configurations were checked. Historical Azure alert timing remains an exception.
+
+The documentation branch incorporates main through PR #5. Local checks passed 13 tests, production build and production dependency audit. All four application, access and budget roots validated and planned with no changes after restoring the exact committed LF bytes of backend/app.py locally. Check line endings if a Windows checkout changes the ZIP digest. Prior Git author metadata includes a non-noreply email. No history was rewritten. [PR #3 checks](https://github.com/bedirhanturkman/cloud-study-hub/pull/3/checks) track the remote review.
+
+Pending work includes sanitized billing evidence, contribution confirmation, a video under ten minutes, approved documentation merge and eventual authorized retirement. See [submission guide](SUBMISSION.md). Older status entries below reflect their original dates.
+
+## 2026-12-13 — Permanent file deletion deployed
+
+Post-release Terraform plans for AWS application, Azure application, Access and Azure Budget all returned no changes (exit 0).
+
+[PR #5](https://github.com/bedirhanturkman/cloud-study-hub/pull/5) passed [all three checks](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49099592568) at 88a9f0f. The reviewed Access plan updated two runtime policies in place. Both allow version deletion on the upload key pattern. Only the API received bucket version listing with a matching prefix condition. Verified live policy statements and regional simulations. No CI or trust changes.
+
+[Production run](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49100797032) on main 8a43576e05bd39d3d49c1a64dbe4ec90947253bd passed both infrastructure jobs and automatic publication with production review. AWS added the JWT DELETE route and updated two Lambda packages with the approved digest. All eight routes require access_as_user. Both functions are active with the existing secret reference. S3 encryption, versioning, public blocks and upload events remain enabled. Azure shared keys remain disabled.
+
+HTTPS HTML, CSS and JS returned 200. The bundle contains Delete, the warning, production API, MSAL settings and GA4 events. DELETE preflight returned 204. Missing and invalid tokens returned 401 on random IDs. One upload and one ready PDF record remained. No authenticated deletion was attempted. Local tests passed 13/13 including two supplemental tests for batch boundaries and a processor race. CI ran the original 11. Exact-key isolation, partial failures, late uploads and ownership were tested locally. Verify cancel, download, confirmed removal and persistence after refresh on a disposable upload. Live cross-user isolation and GA4 Realtime still require user sessions.
+
+AWS Budgets reported USD 0.001 and Azure Cost Management reported USD 0.000089672 month to date. Billing data can lag. Draft PR #3 remains open. Older entries below are historical.
+
 ## 2026-12-13 — Secure file deletion proposed, not deployed
 
 The user confirmed production sign-in, dashboard, task creation/listing/deletion and PDF upload through ready status. Download, sign-out, task editing/completion, analytics and live deletion still need evidence.
@@ -100,7 +148,7 @@ Light-demo budget remains roughly USD 1–2/month combined for one secret, low r
 
 ## 2026-12-12 — Entra auth applied; application developed locally
 
-Applied the reviewed four-create auth plan. Graph checks confirmed the single-tenant API and SPA, delegated access_as_user scope and SPA preauthorization, v2 tokens and no password credentials. Issuer: https://login.microsoftonline.com/b8b7ef8c-e69e-47a0-a46a-64c5436ee347/v2.0 ; audience: 10380d0a-d824-41c7-98b2-196065584989. The encrypted S3 auth state exists; the lock was released and the follow-up plan reported no changes. Existing bootstrap and OIDC resources were not reapplied.
+Applied the reviewed four-create auth plan. Graph checks confirmed the single-tenant API and SPA, delegated access_as_user scope and SPA preauthorization, v2 tokens and no password credentials. Issuer: https://login.microsoftonline.com/[tenant]/v2.0 ; audience: [API client ID]. The encrypted S3 auth state exists; the lock was released and the follow-up plan reported no changes. Existing bootstrap and OIDC resources were not reapplied.
 
 Installed official Node.js Lithium LTS 26.15.0 via WinGet after checking the MSI checksum against upstream. npm 11.21.3; a single node executable resolves on PATH.
 
@@ -179,7 +227,7 @@ Terraform bootstrap foundation is being prepared. No cloud application resources
 - Terraform was discoverable but could not be executed by the current sandbox due to access restrictions.
 - With the authorized Terraform executable, `fmt -check` and `validate` succeeded.
 - `terraform init` succeeded and generated the provider lock file with AWS `6.75.0`, AzureRM `4.81.0`, and Random `3.9.1`.
-- A read-only plan resolved the AWS caller identity successfully as account `906635433820`.
+- A read-only plan resolved the AWS caller identity successfully as account `[account]`.
 - The plan could not complete because the Azure CLI profile was inaccessible and the Azure provider did not return; the pending plan was stopped. No apply was run and no cloud resource was created.
 - After dynamically setting `ARM_SUBSCRIPTION_ID` and `ARM_TENANT_ID` from Azure CLI, the full read-only plan completed successfully.
 - Current bootstrap plan: 9 to add, 0 to change, 0 to destroy.
