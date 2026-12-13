@@ -86,15 +86,18 @@ jobs:
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | jq -er .value > "$RUNNER_TEMP/aws.jwt"
           echo "AWS_WEB_IDENTITY_TOKEN_FILE=$RUNNER_TEMP/aws.jwt" >> "$GITHUB_ENV"
           echo "AWS_ROLE_ARN=$ROLE" >> "$GITHUB_ENV"
+      - name: Check Terraform formatting
+        run: terraform fmt -check
+      - name: Initialize and validate Terraform
+        run: |
+          bash ../../.github/terraform-safe.sh init -input=false -lockfile=readonly
+          bash ../../.github/terraform-safe.sh validate
       - name: Plan application infrastructure
         run: |
-          terraform fmt -check
-          terraform init -input=false -lockfile=readonly >/dev/null 2>&1
-          terraform validate >/dev/null 2>&1
           plan="$RUNNER_TEMP/application.tfplan"
           trap 'rm -f "$plan"' EXIT
-          terraform plan -input=false -lock-timeout=60s -out="$plan" >/dev/null 2>&1
+          bash ../../.github/terraform-safe.sh plan -input=false -lock-timeout=60s -out="$plan"
           terraform show -json "$plan" | jq -r '
             [.resource_changes[]?.change.actions[]] |
             "Plan: \(map(select(. == "create")) | length) to add, \(map(select(. == "update")) | length) to change, \(map(select(. == "delete")) | length) to destroy."
-          ' >> "$GITHUB_STEP_SUMMARY"
+          ' | tee -a "$GITHUB_STEP_SUMMARY"

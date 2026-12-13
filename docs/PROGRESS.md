@@ -1,5 +1,17 @@
 # Cloud Study Hub Progress
 
+## 2026-12-13 — Main protected, PR plans need investigation
+
+GitHub recorded the plan environment approval by bedirhanturkman through its deployment API for run 49059060137. Both cloud jobs exited 1 without provider diagnostics. The checks job passed. The next run separates Terraform phases, reports only selected error codes and publishes only resource counts. No production approval or merge occurred.
+
+Verified main protection through the GitHub API. A current PR is required with zero mandatory approving reviews. GitHub Actions checks, terraform (aws) and terraform (azure) are required, including for admins. Force pushes and deletion are disabled.
+
+## 2026-12-13 — First GitHub Actions PR run
+
+[PR #1](https://github.com/bedirhanturkman/cloud-study-hub/pull/1) targets main from feature/study-hub-release at 0306f2f. The [runner checks](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49059060137/job/150906067601) passed credential screening, backend tests, dependency audit and frontend build. The [AWS plan](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49059060137/job/150906200402) and [Azure plan](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49059060137/job/150906200691) reached the plan environment approval gate. No merge or deployment yet.
+
+Proposed main ruleset pending owner approval: require a PR with zero approving reviews, require checks, terraform (aws) and terraform (azure) from GitHub Actions on an up-to-date branch, prohibit deletion and force pushes, no bypass. Keep environment review separate.
+
 ## 2026-12-13 — Access verified and application ready for PR
 
 AWS, Azure and GitHub CLI sessions verified. The Access state contains all seven managed resources. A refresh plan reported no changes, so no second apply was needed. Both runtime roles have study-data and both CI roles have application-only and study-application-resources. The AWS application plan contains exactly the approved 24 create addresses with zero updates or deletes. The production API URL and GA4 measurement ID were set and read back. Automatic publication remains disabled.

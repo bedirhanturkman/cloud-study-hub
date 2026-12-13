@@ -52,16 +52,16 @@ jobs:
           echo "AWS_ROLE_ARN=$ROLE" >> "$GITHUB_ENV"
       - name: Deploy application infrastructure
         run: |
-          terraform init -input=false >/dev/null 2>&1
-          terraform validate >/dev/null 2>&1
-          terraform plan -input=false -lock-timeout=60s -out="$RUNNER_TEMP/app.tfplan" >/dev/null 2>&1
+          bash ../../.github/terraform-safe.sh init -input=false -lockfile=readonly
+          bash ../../.github/terraform-safe.sh validate
+          bash ../../.github/terraform-safe.sh plan -input=false -lock-timeout=60s -out="$RUNNER_TEMP/app.tfplan"
           terraform show -json "$RUNNER_TEMP/app.tfplan" | jq -e --arg cloud "${{ matrix.cloud }}" --rawfile approved ../../.github/initial-aws-resources.txt '
             [.resource_changes[]? | select(.mode == "managed" and .change.actions != ["no-op"])] as $changes |
             ($changes | length == 0) or
             ($cloud == "aws" and ($changes | all(.change.actions == ["create"])) and
              ([$changes[].address] | sort) == ($approved | split("\n") | map(select(length > 0)) | sort))
           ' >/dev/null || { echo "Plan outside approved release scope"; exit 1; }
-          terraform apply -input=false -lock-timeout=60s "$RUNNER_TEMP/app.tfplan" >/dev/null 2>&1
+          bash ../../.github/terraform-safe.sh apply -input=false -lock-timeout=60s "$RUNNER_TEMP/app.tfplan"
 
   publish:
     needs: terraform
