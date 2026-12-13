@@ -1,5 +1,23 @@
 # Cloud Study Hub Progress
 
+## 2026-12-13 — Recovery prepared, no application apply
+
+Access apply updated only the two supplemental CI policies. CloudWatch tag reads now target the exact two group ARNs and S3 tag reads target only the private upload bucket. IAM simulations allowed both groups but reported explicit deny for S3. A successful Terraform refresh alone does not establish that every S3 tag operation is allowed.
+
+Both STANDARD groups matched the state IDs and regional ARNs, seven-day retention and expected absence of tags. A user-encrypted state backup was verified outside Git. A DNS interruption left our own untaint lock. After owner approval and matching its ID and local identity, Terraform released it. Both untaints succeeded without replacing resources. The refreshed AWS plan contains 13 creates and no updates or deletes. The PR and deployment jobs check the same exact address and action list.
+
+Subscription Owner access returned no Azure budgets at subscription or any of three resource groups. No budget operations were found in the 30-day activity query. The cause is unconfirmed. The separate operator budget plan proposes one USD 5 monthly budget with actual 80% and 100% Owner notifications. No budget was applied. After initial 429 responses the month-to-date cost query returned USD 0.000031672. AWS Budgets reported USD 0 and EMAIL subscriptions for all three thresholds. Delivery is not confirmed. Billing data may lag.
+
+## 2026-12-13 — Partial production deployment
+
+PR #1 merged as a843372 after all checks passed on 8ed9fea. [Production run](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49060093417) received production approval. Azure succeeded. AWS passed the plan guard but apply failed. Eleven new managed addresses are in state in addition to the existing API. DynamoDB is active, the JWT authorizer exists and S3 has four public blocks, versioning and AES256. Both log groups exist with seven-day retention. The secret has zero versions. No Lambdas, routes or S3 notifications yet.
+
+CloudTrail recorded logs:ListTagsForResource denials on both groups and s3:ListTagsForResource on the upload bucket. The refresh plan proposed 15 creates and two destroys due to tainted groups. Stopped without retry, state repair, permissions changes, key initialization or publication. Recovery requires scoped reads, verified preservation of both groups and a reviewed guard for exactly 13 remaining creates. AWS budget showed USD 0 against USD 5 with three alerts. Azure subscription budget list was empty. Total cost and live tests remain unverified.
+
+## 2026-12-13 — PR #1 ready for owner merge approval
+
+Run 49059521327 identified Terraform provider checksum failures during validation. Commit 8ed9fea added the signed Linux checksums for AWS, Archive and AzureRM without changing versions. The [final PR run](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49059781150) passed all three required checks. The [AWS plan](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49059781150/job/150908490972) reported 24 creates with no updates or deletes. The [Azure plan](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49059781150/job/150908490941) reported no changes. GitHub returned OPEN, MERGEABLE and CLEAN for [PR #1](https://github.com/bedirhanturkman/cloud-study-hub/pull/1). Only the plan environment was approved. Merge, production approval, deployment and publication remain pending.
+
 ## 2026-12-13 — Main protected, PR plans need investigation
 
 GitHub recorded the plan environment approval by bedirhanturkman through its deployment API for run 49059060137. Both cloud jobs exited 1 without provider diagnostics. The checks job passed. The next run separates Terraform phases, reports only selected error codes and publishes only resource counts. No production approval or merge occurred.
