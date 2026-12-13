@@ -64,11 +64,13 @@ jobs:
             az storage blob list "${args[@]}" --num-results '*' --include vsd -o json | jq -cS 'sort_by(.name)|map({name,etag:.properties.etag,size:.properties.contentLength,deleted,snapshot,versionId})'
           }
           list=$(inventory)
+          jq -c --argjson h "$HASHES" '{count:length,history:map(select(.deleted or .snapshot or .versionId))|length,known:map(select($h[.name]!=null))|length,js:map(select(.name|endswith(".js")))|length}' <<< "$list"
           jq -e --argjson h "$HASHES" 'length == 4 and (map(.name)|unique|length)==4 and all(.[]; (.deleted|not) and .snapshot==null and .versionId==null and (.etag|length)>0 and .size<2000000 and (.name|test("^(index[.]html|assets/index-[A-Za-z0-9_-]+[.](css|js))$")) and $h[.name]!=null)' <<< "$list" >/dev/null
           for i in 0 1 2 3; do
             name=$(jq -r ".[$i].name" <<< "$list")
             etag=$(jq -r ".[$i].etag" <<< "$list")
             az storage blob download "${args[@]}" --name "$name" --if-match "$etag" --file "$RUNNER_TEMP/$i" -o none
+            echo "Checking file $i"
             [[ $(sha256sum "$RUNNER_TEMP/$i" | cut -d' ' -f1) == $(jq -r --arg n "$name" '.[$n]' <<< "$HASHES") ]]
           done
           digest=$(sha256sum <<< "$list" | cut -d' ' -f1)
