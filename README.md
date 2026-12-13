@@ -1,6 +1,6 @@
 ﻿# Cloud Study Hub
 
-A React study dashboard for managing tasks and private files. [Production deployment](docs/PROGRESS.md) is incomplete. The UI has not been published.
+A React study dashboard for managing tasks and private files. [Recovery CI](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49061201454) passed. The [production run](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49061756518) created both functions but stopped during Lambda version discovery. The API is not connected and the UI has not been published. See [release evidence](docs/PROGRESS.md).
 
 ## Architecture
 
@@ -31,7 +31,11 @@ Contribute via feature branches and PRs. Install backend development requirement
 
 ## Costs and demo
 
-Target under USD 30 total. Light use with one secret and under 1 GB stored is estimated at USD 1-2 monthly depending on traffic, logs and versions. Alerts do not cap spending. AWS has a USD 5 budget. The separate [Azure budget](infra/budget/main.tf) is a proposal only, outside the application pipeline. Attach dated AWS Cost Explorer and Azure Cost Analysis screenshots covering the project period and both alert configurations. Evidence pending. Demo video link pending.
+Target under USD 30 total. Light use with one secret and under 1 GB stored is estimated at USD 1-2 monthly depending on traffic, logs and versions. Both providers have USD 5 budgets. Alerts do not stop services or cap spending. Attach dated AWS Cost Explorer and Azure Cost Analysis screenshots covering the project period and both alert configurations. Evidence pending. Demo video link pending.
+
+### Azure budget operations
+
+The [operator budget stack](infra/budget/main.tf) uses locked encrypted S3 state at budget/terraform.tfstate. The monthly subscription budget notifies Owners at USD 4 and USD 5 actual cost. Check the subscription, billing currency and existing budgets before initial deployment. From infra/budget with operator AWS and Azure sessions and ARM_SUBSCRIPTION_ID set, run `terraform init` and `terraform plan -out=budget.tfplan`. Apply only a reviewed, approved plan with `terraform apply budget.tfplan`. Existing deployments should show no changes. Keep alerts until final spend is reconciled. Before retiring the state backend, review `terraform plan -destroy -out=retire.tfplan` in this stack and apply that plan only with separate deletion approval. This removes the alert, not the monitored infrastructure.
 
 ## Cleanup
 

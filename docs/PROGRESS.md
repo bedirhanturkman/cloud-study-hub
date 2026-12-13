@@ -1,5 +1,33 @@
 # Cloud Study Hub Progress
 
+## 2026-12-13 — PR #2 merged, Lambda version read denied
+
+The subscription budget applied once (1 create). Azure confirmed USD 5 monthly, actual cost notifications to Owner at 80% and 100%, and a clean follow-up plan. Alerts do not stop spending. Month-to-date Azure actual cost was USD 0.000031672 and AWS Budgets reported USD 0.00. These snapshots may lag and are not final invoices.
+
+[PR #2](https://github.com/bedirhanturkman/cloud-study-hub/pull/2) merged as 1faced1. [Production run](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49061756518) received API reviewer approval. Azure succeeded. AWS passed the 13-address guard but returned HTTP 403 on lambda:ListVersionsByFunction. Both functions are Active with successful update status, matching state ARNs and code hashes, Python 3.12, 256 MB memory, 25-second timeout and expected resource references. Both are tainted. Do not apply the resulting 13-create, 2-destroy plan. No retry, permission expansion or state mutation was performed after the failure.
+
+### Assignment evidence
+
+| Requirement | Evidence or outstanding test |
+| --- | --- |
+| Two cloud providers and cross-cloud communication | Both provisioned. Browser-to-API traffic pending. |
+| Browser interface | Build passed. Publication and browser validation pending. |
+| Backend API and token validation | HTTP API, JWT authorizer and Lambda exist. Integration, routes and real JWT tests pending. |
+| Cloud database | DynamoDB active. User CRUD and persistence pending. |
+| Event-driven function | Processor exists. Invocation grants and S3 notification pending. |
+| Private storage | S3 public access blocked, encryption and versioning configured. Signed transfer test pending. |
+| Secrets vault | Secret exists with zero versions. Initialization and HMAC round trip pending. |
+| Entra ID | Production redirect verified. Sign-in and sign-out pending. |
+| GA4 and custom events | Configuration present. Production build and Realtime verification pending. |
+| Terraform and remote state | Separate locked states. AWS recovery needs review. |
+| Actions PR checks, plans, OIDC and main deployment | CI passed. Federated production ran, AWS incomplete. |
+| Budget alerts and USD 30 target | Both USD 5 budgets configured. Final cost and screenshots pending. |
+| Demo | Not recorded. |
+
+## 2026-12-13 — Recovery checks passed
+
+[PR #2](https://github.com/bedirhanturkman/cloud-study-hub/pull/2) at 9da7758 was OPEN, CLEAN and MERGEABLE. [Actions run 49061201454](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49061201454) passed all required jobs, including eight tests, credential screening, production dependency audit, build and the exact recovery address guard. AWS planned 13 creates only. Azure had no changes. Access refresh was clean. Adding the actual aws:RequestedRegion eu-north-1 context resolved the earlier S3 simulation denial for both CI roles. Production has not been run again. Only the plan environment was approved.
+
 ## 2026-12-13 — Recovery prepared, no application apply
 
 Access apply updated only the two supplemental CI policies. CloudWatch tag reads now target the exact two group ARNs and S3 tag reads target only the private upload bucket. IAM simulations allowed both groups but reported explicit deny for S3. A successful Terraform refresh alone does not establish that every S3 tag operation is allowed.
