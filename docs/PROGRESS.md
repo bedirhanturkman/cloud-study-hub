@@ -221,6 +221,12 @@ After CLI identity access and Terraform execution are available:
 
 The bootstrap resources are low-volume state storage only: one small S3 bucket and one Standard/LRS Azure Storage Account. There are no VMs, NAT gateways, databases, or always-on compute resources in this plan. Exact monthly cost depends on account free-tier eligibility, storage size, operations, and region; it should remain negligible for this assignment but must be checked against the live pricing calculators before apply.
 
-## Assignment traceability status
+## 2026-12-13 — Lambda package recovery after PR #2
+
+The operator added ListVersionsByFunction to the two CI roles for the two study functions only. Both healthy functions were untainted after verifying an encrypted backup. The shared archive now specifies 0644 so that the Windows build matches both deployed Lambda packages without changing source or provider versions. SHA-256 on Windows and in AWS was 98204a3b7a0c6c893e83c898d47b3f419d80f81eb8f78622de29b537b1b55fc5.
+
+The Windows plan returned no-op for both functions. The [release guard](../.github/check-release.sh) accepts no changes or the exact [11 AWS create actions](../.github/recovery-aws-resources.txt) for one integration, seven routes, two invocation permissions and one S3 notification. The Linux PR job prints the archive digest alongside the plan counts. Production deployment, HMAC initialization and site publication are still pending.
+
+## Historical assignment traceability status
 
 All application, security, CI/CD, analytics, documentation, demo, cost, and cleanup criteria remain pending implementation and evidence. No cost screenshot, contribution claim, or demo video link has been fabricated.

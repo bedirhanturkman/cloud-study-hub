@@ -71,9 +71,10 @@ resource "aws_cloudwatch_log_group" "lambda" {
   retention_in_days = 7
 }
 data "archive_file" "code" {
-  type        = "zip"
-  source_file = "${path.module}/../../backend/app.py"
-  output_path = "${path.module}/.terraform/study.zip"
+  type             = "zip"
+  source_file      = "${path.module}/../../backend/app.py"
+  output_file_mode = "0644"
+  output_path      = "${path.module}/.terraform/study.zip"
 }
 resource "aws_lambda_function" "app" {
   for_each         = local.functions
