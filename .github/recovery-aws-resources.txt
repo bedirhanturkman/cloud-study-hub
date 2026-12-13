@@ -6,8 +6,6 @@ aws_apigatewayv2_route.app["GET /tasks"]
 aws_apigatewayv2_route.app["PATCH /tasks/{id}"]
 aws_apigatewayv2_route.app["POST /files/uploads"]
 aws_apigatewayv2_route.app["POST /tasks"]
-aws_lambda_function.app["api"]
-aws_lambda_function.app["file-processor"]
 aws_lambda_permission.api
 aws_lambda_permission.s3
 aws_s3_bucket_notification.upload

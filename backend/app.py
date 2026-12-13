@@ -50,6 +50,23 @@ def public(item):
     return {k: v for k, v in item.items() if k in {"id", "title", "completed", "name", "status", "created", "type", "size", "sha256"}}
 
 
+def purge_versions(obj):
+    client = s3()
+    bucket = os.environ["BUCKET"]
+    # Restart at the first page after each batch. Never delete prefix matches.
+    for _ in range(10):
+        page = client.list_object_versions(Bucket=bucket, Prefix=obj, MaxKeys=1000)
+        versions = [{"Key": obj, "VersionId": v["VersionId"]}
+                    for group in ("Versions", "DeleteMarkers")
+                    for v in page.get(group, []) if v["Key"] == obj]
+        if not versions:
+            return
+        result = client.delete_objects(Bucket=bucket, Delete={"Objects": versions})
+        if result.get("Errors"):
+            break
+    raise Problem(503, "File removal incomplete. Please retry Delete.")
+
+
 def dispatch(event):
     claims = event.get("requestContext", {}).get("authorizer", {}).get("jwt", {}).get("claims", {})
     if "access_as_user" not in claims.get("scp", "").split():
@@ -66,7 +83,8 @@ def dispatch(event):
         cursor = (event.get("queryStringParameters") or {}).get("cursor")
         opts = {"ExclusiveStartKey": {"PK": pk, "SK": kind + guid(cursor)}} if cursor else {}
         result = db.query(KeyConditionExpression="PK = :pk AND begins_with(SK, :kind)",
-                          ExpressionAttributeValues={":pk": pk, ":kind": kind}, Limit=50, **opts)
+                          ExpressionAttributeValues={":pk": pk, ":kind": kind}, Limit=50,
+                          ConsistentRead=kind == "FILE#", **opts)
         last = result.get("LastEvaluatedKey", {}).get("SK")
         return 200, {"items": [public(i) for i in result["Items"]], "cursor": last[len(kind):] if last else None}
     raw = event.get("body") or "{}"
@@ -104,6 +122,16 @@ def dispatch(event):
             ExpressionAttributeNames={"#" + k: k for k in body},
             ExpressionAttributeValues={":" + k: v for k, v in body.items()}, ReturnValues="ALL_NEW")
         return 200, public(result["Attributes"])
+    if path == "/files/{id}" and method == "DELETE":
+        obj = "uploads/" + owner.replace("#", "/") + "/" + ident
+        conditions = dict(Key=key, ExpressionAttributeNames={"#key": "key", "#s": "status"},
+                          ExpressionAttributeValues={":obj": obj, ":deleting": "deleting"})
+        # Atomic ownership check and retryable barrier against processor updates.
+        db.update_item(**conditions, ConditionExpression="#key=:obj",
+                       UpdateExpression="SET #s=:deleting")
+        purge_versions(obj)
+        db.delete_item(**conditions, ConditionExpression="#key=:obj AND #s=:deleting")
+        return 204, None
     if path == "/files/{id}/download" and method == "GET":
         item = db.get_item(Key=key, ConsistentRead=True).get("Item")
         if not item:
@@ -150,7 +178,15 @@ def process(event, context):
         key = {"PK": f"USER#{tenant}#{owner}", "SK": "FILE#" + ident}
         db = table()
         item = db.get_item(Key=key, ConsistentRead=True).get("Item")
-        if not item or item["status"] != "pending" or obj != item["key"]:
+        # A still-valid presigned POST may finish after deletion. Only discard
+        # the specific event version in the application's UUID namespace.
+        if not item or item["status"] == "deleting":
+            version = src["object"].get("versionId")
+            if version and all(re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", p)
+                               for p in parts[1:]):
+                s3().delete_object(Bucket=os.environ["BUCKET"], Key=obj, VersionId=version)
+            continue
+        if item["status"] != "pending" or obj != item["key"]:
             continue
         version = src["object"]["versionId"]
         response = s3().get_object(Bucket=os.environ["BUCKET"], Key=obj, VersionId=version)

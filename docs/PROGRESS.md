@@ -1,32 +1,55 @@
 # Cloud Study Hub Progress
 
-## 2026-12-13 — PR #2 merged, Lambda version read denied
+## 2026-12-13 — Final user acceptance and submission review
 
-The subscription budget applied once (1 create). Azure confirmed USD 5 monthly, actual cost notifications to Owner at 80% and 100%, and a clean follow-up plan. Alerts do not stop spending. Month-to-date Azure actual cost was USD 0.000031672 and AWS Budgets reported USD 0.00. These snapshots may lag and are not final invoices.
+The operator reported successful Entra sessions, dashboard, task CRUD, progress and persistence, PDF processing, download, canceled deletion and permanent deletion with a second file visible immediately afterward. Realtime showed 21 events including 4 create_task, 6 complete_task and 2 upload_file. A screenshot is held by the operator. Payload inspection remains separate.
 
-[PR #2](https://github.com/bedirhanturkman/cloud-study-hub/pull/2) merged as 1faced1. [Production run](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49061756518) received API reviewer approval. Azure succeeded. AWS passed the 13-address guard but returned HTTP 403 on lambda:ListVersionsByFunction. Both functions are Active with successful update status, matching state ARNs and code hashes, Python 3.12, 256 MB memory, 25-second timeout and expected resource references. Both are tainted. Do not apply the resulting 13-create, 2-destroy plan. No retry, permission expansion or state mutation was performed after the failure.
+See [verification](VERIFICATION.md) for the instructor checklist, telemetry and limits. Subsequent read-only inventory showed no table items, upload versions or markers. Earlier retention of the second file cannot be confirmed at this later snapshot. No user data or infrastructure was changed. AWS Budgets showed USD 0.001 and Azure USD 0.000089672. Cost Explorer daily estimates rounded to zero. Both monthly USD 5 alert configurations were checked. Historical Azure alert timing remains an exception.
 
-### Assignment evidence
+The documentation branch incorporates main through PR #5. Local checks passed 13 tests, production build and production dependency audit. All four application, access and budget roots validated and planned with no changes after restoring the exact committed LF bytes of backend/app.py locally. Check line endings if a Windows checkout changes the ZIP digest. Prior Git author metadata includes a non-noreply email. No history was rewritten. [PR #3 checks](https://github.com/bedirhanturkman/cloud-study-hub/pull/3/checks) track the remote review.
 
-| Requirement | Evidence or outstanding test |
-| --- | --- |
-| Two cloud providers and cross-cloud communication | Both provisioned. Browser-to-API traffic pending. |
-| Browser interface | Build passed. Publication and browser validation pending. |
-| Backend API and token validation | HTTP API, JWT authorizer and Lambda exist. Integration, routes and real JWT tests pending. |
-| Cloud database | DynamoDB active. User CRUD and persistence pending. |
-| Event-driven function | Processor exists. Invocation grants and S3 notification pending. |
-| Private storage | S3 public access blocked, encryption and versioning configured. Signed transfer test pending. |
-| Secrets vault | Secret exists with zero versions. Initialization and HMAC round trip pending. |
-| Entra ID | Production redirect verified. Sign-in and sign-out pending. |
-| GA4 and custom events | Configuration present. Production build and Realtime verification pending. |
-| Terraform and remote state | Separate locked states. AWS recovery needs review. |
-| Actions PR checks, plans, OIDC and main deployment | CI passed. Federated production ran, AWS incomplete. |
-| Budget alerts and USD 30 target | Both USD 5 budgets configured. Final cost and screenshots pending. |
-| Demo | Not recorded. |
+Pending work includes sanitized billing evidence, contribution confirmation, a video under ten minutes, approved documentation merge and eventual authorized retirement. See [submission guide](SUBMISSION.md). Older status entries below reflect their original dates.
 
-## 2026-12-13 — Recovery checks passed
+## 2026-12-13 — Permanent file deletion deployed
 
-[PR #2](https://github.com/bedirhanturkman/cloud-study-hub/pull/2) at 9da7758 was OPEN, CLEAN and MERGEABLE. [Actions run 49061201454](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49061201454) passed all required jobs, including eight tests, credential screening, production dependency audit, build and the exact recovery address guard. AWS planned 13 creates only. Azure had no changes. Access refresh was clean. Adding the actual aws:RequestedRegion eu-north-1 context resolved the earlier S3 simulation denial for both CI roles. Production has not been run again. Only the plan environment was approved.
+Post-release Terraform plans for AWS application, Azure application, Access and Azure Budget all returned no changes (exit 0).
+
+[PR #5](https://github.com/bedirhanturkman/cloud-study-hub/pull/5) passed [all three checks](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49099592568) at 88a9f0f. The reviewed Access plan updated two runtime policies in place. Both allow version deletion on the upload key pattern. Only the API received bucket version listing with a matching prefix condition. Verified live policy statements and regional simulations. No CI or trust changes.
+
+[Production run](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49100797032) on main 8a43576e05bd39d3d49c1a64dbe4ec90947253bd passed both infrastructure jobs and automatic publication with production review. AWS added the JWT DELETE route and updated two Lambda packages with the approved digest. All eight routes require access_as_user. Both functions are active with the existing secret reference. S3 encryption, versioning, public blocks and upload events remain enabled. Azure shared keys remain disabled.
+
+HTTPS HTML, CSS and JS returned 200. The bundle contains Delete, the warning, production API, MSAL settings and GA4 events. DELETE preflight returned 204. Missing and invalid tokens returned 401 on random IDs. One upload and one ready PDF record remained. No authenticated deletion was attempted. Local tests passed 13/13 including two supplemental tests for batch boundaries and a processor race. CI ran the original 11. Exact-key isolation, partial failures, late uploads and ownership were tested locally. Verify cancel, download, confirmed removal and persistence after refresh on a disposable upload. Live cross-user isolation and GA4 Realtime still require user sessions.
+
+AWS Budgets reported USD 0.001 and Azure Cost Management reported USD 0.000089672 month to date. Billing data can lag. Draft PR #3 remains open. Older entries below are historical.
+
+## 2026-12-13 — Secure file deletion proposed, not deployed
+
+The user confirmed production sign-in, dashboard, task creation/listing/deletion and PDF upload through ready status. Download, sign-out, task editing/completion, analytics and live deletion still need evidence.
+
+DELETE /files/{id} uses the existing gateway JWT and delegated scope. An atomic DynamoDB condition checks the caller partition and reconstructed storage key. The deleting state blocks downloads and processor updates. Exact-key version and marker removal precedes conditional metadata deletion. Retry Delete after partial failures. An ObjectCreated event for a late presigned upload with missing or deleting metadata removes only that event version in the UUID namespace. This relies on event delivery. Monitor processor errors.
+
+Local tests passed (11), production build passed and npm reported zero production vulnerabilities. The AWS application plan adds one route and updates both functions from the shared package. No destroys. The proposed API role needs version listing by scoped prefix and both functions need version deletion on upload paths only. No CI grant changes. Obtain separate approval for Access apply, merge and production. Test cancellation, ownership, successful deletion, refresh and download denial using disposable files after deployment.
+
+## 2026-12-13 — Production live
+
+[PR #4](https://github.com/bedirhanturkman/cloud-study-hub/pull/4) passed all three checks. Main commit 68df23766fecb150117965b3b598ef841dc4fc35 passed [reviewed production deployment](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49063290687). The exact 11 approved creates comprised one integration, seven routes, two invocation grants and one S3 notification. Both Lambda hashes stayed unchanged. AWS application now manages 25 resources. AWS, Azure, Access and Budget plans showed no changes afterward.
+
+After checking for zero versions, the operator generated a 32-byte key in memory and wrote it directly to Secrets Manager. One AWSCURRENT version was verified. Both roles passed simulated secret reads. The initial gated publish was skipped, then [manual OIDC publication](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49063493551) succeeded with shared keys disabled. SITE_PUBLISH_ENABLED was enabled afterward.
+
+### Current assignment evidence
+
+| Area | Verified | Pending evidence |
+| --- | --- | --- |
+| CI/CD and IaC | PR plan, eight tests, build, audit, secret scan, reviewed main deployment | Review scope guard before future infrastructure updates |
+| Azure React and Entra | HTTPS HTML, JS and CSS 200, redirect and MSAL settings | Sign in, dashboard, sign out |
+| AWS HTTP API | Seven scoped JWT routes, CORS 204, absent and invalid credentials 401 | Authenticated browser requests from Azure |
+| Lambda and DynamoDB | Two active functions, seven-day logs, active table | Create, edit, complete, reload and delete a task |
+| Private files and vault | Anonymous S3 403, public block, AES256, versions, ObjectCreated trigger and initialized secret | Upload benign PDF/PNG/JPG, confirm processor invocation, ready status, signed metadata validation and matching download |
+| Analytics | Production GA4 ID and three event names, no custom payload in source | Check collect requests for sensitive data and confirm create_task, complete_task and upload_file in Realtime |
+| Costs and submission | USD 5 budgets on each cloud. AWS reported USD 0.00 and Azure USD 0.000031672 month to date, subject to lag | Dated billing and alert screenshots, demo video and final evidence review |
+
+Draft PR #3 stays open. Reconcile its older deployment and assignment sections against this main-based record before review. Earlier entries below describe historical states.
+
 
 ## 2026-12-13 — Recovery prepared, no application apply
 
@@ -249,6 +272,14 @@ After CLI identity access and Terraform execution are available:
 
 The bootstrap resources are low-volume state storage only: one small S3 bucket and one Standard/LRS Azure Storage Account. There are no VMs, NAT gateways, databases, or always-on compute resources in this plan. Exact monthly cost depends on account free-tier eligibility, storage size, operations, and region; it should remain negligible for this assignment but must be checked against the live pricing calculators before apply.
 
-## Assignment traceability status
+## 2026-12-13 — Lambda package recovery after PR #2
+
+The operator added ListVersionsByFunction to the two CI roles for the two study functions only. Both healthy functions were untainted after verifying an encrypted backup. The shared archive now specifies 0644 so that the Windows build matches both deployed Lambda packages without changing source or provider versions. SHA-256 on Windows and in AWS was 98204a3b7a0c6c893e83c898d47b3f419d80f81eb8f78622de29b537b1b55fc5.
+
+The Windows plan returned no-op for both functions. The [release guard](../.github/check-release.sh) accepts no changes or the exact [11 AWS create actions](../.github/recovery-aws-resources.txt) for one integration, seven routes, two invocation permissions and one S3 notification. The Linux PR job prints the archive digest alongside the plan counts. Production deployment, HMAC initialization and site publication are still pending.
+
+[PR #4](https://github.com/bedirhanturkman/cloud-study-hub/pull/4) at bd5315b passed [all three checks](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49062903994). The Linux digest matched Windows and both live functions. Both AWS plans reported 11 creates, zero updates and zero deletes. Azure, Access and Budget were unchanged. Eight tests passed, the build succeeded and the audit and credential checks passed. The waiting plan run for draft PR #3 was canceled to free the shared queue. The draft remains open.
+
+## Historical assignment traceability status
 
 All application, security, CI/CD, analytics, documentation, demo, cost, and cleanup criteria remain pending implementation and evidence. No cost screenshot, contribution claim, or demo video link has been fabricated.

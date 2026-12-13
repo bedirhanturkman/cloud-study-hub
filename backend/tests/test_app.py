@@ -77,3 +77,59 @@ def test_file_flow(env,data,expected):
         app.table().update_item(Key={"PK":f"USER#{tenant}#{owner}","SK":"FILE#"+ident},
             UpdateExpression="SET sha256=:v",ExpressionAttributeValues={":v":"tampered"})
     assert call("GET /files/{id}/download",ident=ident)[0] == 409
+
+
+def upload_slot():
+    _, result = call("POST /files/uploads", {"type": "application/pdf", "size": 5, "name": "a.pdf"})
+    return result["file"]["id"], result["upload"]["fields"]["key"]
+
+
+def test_delete_versions_and_markers(env):
+    ident, obj = upload_slot()
+    client = app.s3()
+    args = dict(Bucket="study-files", Key=obj)
+    version = client.put_object(**args, Body=b"%PDF-", ContentType="application/pdf")["VersionId"]
+    event = {"Records": [{"s3": {"bucket": {"name": "study-files"},
+                                  "object": {"key": obj, "versionId": version}}}]}
+    app.process(event, None)
+    assert call("GET /files/{id}/download", ident=ident)[0] == 200
+    client.delete_object(**args)
+    client.put_object(**args, Body=b"replay")
+    client.put_object(Bucket="study-files", Key=obj+"-other", Body=b"keep")
+    route = "DELETE /files/{id}"
+    assert call(route, ident=ident, who=other)[0] == 404
+    assert call(route, ident=ident, scope="")[0] == 403
+    assert call(route, ident="bad")[0] == 400
+    assert client.head_object(**args, VersionId=version)["ContentLength"] == 5
+    assert call(route, ident=ident) == (204, None)
+    assert call(route, ident=ident)[0] == 404
+    assert call("GET /files/{id}/download", ident=ident)[0] == 404
+    page = client.list_object_versions(Bucket="study-files")
+    assert not page.get("DeleteMarkers")
+    assert [v["Key"] for v in page["Versions"]] == [obj+"-other"]
+    event["Records"][0]["s3"]["object"]["versionId"] = client.put_object(**args, Body=b"late")["VersionId"]
+    app.process(event, None)
+    assert len(client.list_object_versions(Bucket="study-files")["Versions"]) == 1
+    assert not call("GET /files")[1]["items"]
+
+
+def test_partial_delete_retry(env, monkeypatch):
+    ident, obj = upload_slot()
+    client = app.s3()
+    client.put_object(Bucket="study-files", Key=obj, Body=b"pending")
+    with monkeypatch.context() as patch:
+        patch.setattr(app, "s3", lambda: client)
+        patch.setattr(client, "delete_objects", lambda **kw: {"Errors": [{"Code": "AccessDenied"}]})
+        assert call("DELETE /files/{id}", ident=ident)[0] == 503
+    assert call("GET /files")[1]["items"][0]["status"] == "deleting"
+    assert call("GET /files/{id}/download", ident=ident)[0] == 409
+    assert call("DELETE /files/{id}", ident=ident)[0] == 204
+
+
+def test_delete_wrong_storage_key(env):
+    ident, obj = upload_slot()
+    app.table().update_item(Key={"PK": f"USER#{tenant}#{owner}", "SK": "FILE#"+ident},
+                            UpdateExpression="SET #k=:v", ExpressionAttributeNames={"#k": "key"},
+                            ExpressionAttributeValues={":v": obj.replace(owner, other)})
+    assert call("DELETE /files/{id}", ident=ident)[0] == 404
+    assert call("GET /files")[1]["items"][0]["status"] == "pending"

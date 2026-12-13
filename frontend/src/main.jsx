@@ -60,6 +60,18 @@ function Dashboard(){
       setEditing(null);edit("");
     });
   }
+  function removeFile(file){
+    if(!window.confirm(`Permanently delete "${file.name}" and all its versions? This cannot be undone.`))return;
+    run(async()=>{
+      try{
+        await api("/files/"+encodeURIComponent(file.id),"DELETE");
+        setFiles(items=>items.filter(item=>item.id!==file.id));
+      }catch{
+        revise(v=>v+1);
+        throw Error("Could not confirm deletion. If the file is still listed, please retry Delete.");
+      }
+    });
+  }
   async function upload(file){
     if(!file)return;
     if(!["application/pdf","image/png","image/jpeg"].includes(file.type)||file.size>10485760||!file.size)throw Error("Choose a PDF, PNG or JPG up to 10 MiB.");
@@ -74,6 +86,6 @@ function Dashboard(){
     <><section className="hero"><h1>Study dashboard</h1><p>{done} of {tasks.length} tasks completed</p><progress value={done} max={tasks.length || 1}/></section>
     <div className="grid"><section><h2>Study tasks</h2><form onSubmit={save}><input aria-label="Task title" placeholder="What will you study?" value={draft} maxLength={160} required onChange={e=>edit(e.target.value)}/><button className="primary" disabled={busy || !draft.trim()}>{editing?"Save":"Add"}</button>{editing && <button type="button" onClick={()=>{edit("");setEditing(null);}}>Cancel</button>}</form>
     {!tasks.length && <p>No tasks yet.</p>}{tasks.map(t=><article key={t.id}><label><input type="checkbox" checked={t.completed} disabled={busy} onChange={()=>run(async()=>{await api("/tasks/"+t.id,"PATCH",{completed:!t.completed});if(!t.completed)window.gtag?.("event","complete_task");})}/><span className={t.completed?"done":""}>{t.title}</span></label><div><button disabled={busy} onClick={()=>{setEditing(t.id);edit(t.title);}}>Edit</button><button disabled={busy} onClick={()=>run(async()=>{await api("/tasks/"+t.id,"DELETE");if(editing===t.id){setEditing(null);edit("");}})}>Delete</button></div></article>)}</section>
-    <section><h2>Study files</h2><label className="upload">Upload a study file<input type="file" disabled={busy} accept=".pdf,.png,.jpg,.jpeg" onChange={e=>{const file=e.target.files[0];e.target.value="";run(()=>upload(file));}}/></label><small>PDF, PNG or JPG · up to 10 MiB</small>{files.map(f=><article key={f.id}><div>{f.name}<small>{f.status}</small></div>{f.status==="ready" && <button disabled={busy} onClick={()=>run(async()=>{const {url}=await api("/files/"+f.id+"/download");window.location.assign(url);})}>Download</button>}</article>)}</section></div></>}</main>;
+    <section><h2>Study files</h2><label className="upload">Upload a study file<input type="file" disabled={busy} accept=".pdf,.png,.jpg,.jpeg" onChange={e=>{const file=e.target.files[0];e.target.value="";run(()=>upload(file));}}/></label><small>PDF, PNG or JPG · up to 10 MiB</small>{files.map(f=><article key={f.id}><div>{f.name}<small>{f.status}</small></div><div>{f.status==="ready" && <button disabled={busy} onClick={()=>run(async()=>{const {url}=await api("/files/"+f.id+"/download");window.location.assign(url);})}>Download</button>}<button disabled={busy} aria-label={"Delete "+f.name} onClick={()=>removeFile(f)}>Delete</button></div></article>)}</section></div></>}</main>;
 }
 createRoot(document.getElementById("root")).render(<Dashboard/>);

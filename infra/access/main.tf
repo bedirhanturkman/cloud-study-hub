@@ -39,12 +39,16 @@ resource "aws_iam_role_policy" "runtime" {
   for_each = aws_iam_role.runtime
   role     = each.value.id
   name     = "study-data"
-  policy = jsonencode({ Version = "2012-10-17", Statement = [
+  policy = jsonencode({ Version = "2012-10-17", Statement = concat([
     { Effect = "Allow", Action = each.key == "api" ? ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:DeleteItem"] : ["dynamodb:GetItem", "dynamodb:UpdateItem"], Resource = local.table },
     { Effect = "Allow", Action = each.key == "api" ? ["s3:PutObject", "s3:GetObjectVersion"] : ["s3:GetObjectVersion"], Resource = "${local.bucket}/uploads/*" },
+    { Effect = "Allow", Action = "s3:DeleteObjectVersion", Resource = "${local.bucket}/uploads/????????-????-????-????-????????????/????????-????-????-????-????????????/????????-????-????-????-????????????" },
     { Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = local.secret },
     { Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents"], Resource = "arn:aws:logs:eu-north-1:906635433820:log-group:/aws/lambda/cloud-study-hub-${each.key}:log-stream:*" }
-  ] })
+    ], each.key == "api" ? [{
+      Effect    = "Allow", Action = "s3:ListBucketVersions", Resource = local.bucket,
+      Condition = { StringLike = { "s3:prefix" = "uploads/????????-????-????-????-????????????/????????-????-????-????-????????????/????????-????-????-????-????????????" } }
+  }] : []) })
 }
 locals {
   read = [
@@ -54,7 +58,7 @@ locals {
     { Effect = "Allow", Action = "logs:ListTagsForResource", Resource = [for arn in local.logs : trimsuffix(arn, ":*")] },
     { Effect = "Allow", Action = "s3:ListTagsForResource", Resource = local.bucket },
     { Effect = "Allow", Action = ["secretsmanager:DescribeSecret", "secretsmanager:GetResourcePolicy"], Resource = local.secret },
-    { Effect = "Allow", Action = ["lambda:GetPolicy", "lambda:GetFunctionCodeSigningConfig", "lambda:GetRuntimeManagementConfig"], Resource = local.functions }
+    { Effect = "Allow", Action = ["lambda:GetPolicy", "lambda:GetFunctionCodeSigningConfig", "lambda:GetRuntimeManagementConfig", "lambda:ListVersionsByFunction"], Resource = local.functions }
   ]
   deploy = [
     { Effect = "Allow", Action = ["s3:CreateBucket", "s3:PutBucketPublicAccessBlock", "s3:PutBucketVersioning", "s3:PutEncryptionConfiguration", "s3:PutBucketCORS", "s3:PutBucketNotification", "s3:PutBucketTagging"], Resource = local.bucket },
