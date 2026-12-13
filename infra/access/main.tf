@@ -54,7 +54,7 @@ locals {
     { Effect = "Allow", Action = "logs:ListTagsForResource", Resource = [for arn in local.logs : trimsuffix(arn, ":*")] },
     { Effect = "Allow", Action = "s3:ListTagsForResource", Resource = local.bucket },
     { Effect = "Allow", Action = ["secretsmanager:DescribeSecret", "secretsmanager:GetResourcePolicy"], Resource = local.secret },
-    { Effect = "Allow", Action = ["lambda:GetPolicy", "lambda:GetFunctionCodeSigningConfig", "lambda:GetRuntimeManagementConfig"], Resource = local.functions }
+    { Effect = "Allow", Action = ["lambda:GetPolicy", "lambda:GetFunctionCodeSigningConfig", "lambda:GetRuntimeManagementConfig", "lambda:ListVersionsByFunction"], Resource = local.functions }
   ]
   deploy = [
     { Effect = "Allow", Action = ["s3:CreateBucket", "s3:PutBucketPublicAccessBlock", "s3:PutBucketVersioning", "s3:PutEncryptionConfiguration", "s3:PutBucketCORS", "s3:PutBucketNotification", "s3:PutBucketTagging"], Resource = local.bucket },
