@@ -1,0 +1,5 @@
+# Upload processing contract
+
+Private versioned bucket, Block Public Access enabled. An ObjectCreated event for the upload prefix invokes this Lambda. Parse and validate the exact generated key, derive owner/file ID, and require a matching pending database record. Read the specific event version, bound bytes, validate PDF/PNG/JPEG signatures and record actual size and SHA-256. Reject mismatches without exposing downloads. Signature checks are not a malware scan.
+
+Fetch the HMAC key from Secrets Manager under runtime IAM; never place the value in Terraform or logs. Sign a deterministic encoding of tenant, owner, file ID, key, version, size, type and digest. Persist signature and secret version ID for later verification by the API. Use a conditional pending-to-terminal update: the first accepted terminal update wins; duplicate or stale events cannot change it. Downloads must use the pinned version even if a presigned upload is replayed. Retry transient failures; do not mark them as content rejection.

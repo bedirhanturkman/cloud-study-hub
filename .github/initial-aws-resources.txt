@@ -1,0 +1,24 @@
+aws_apigatewayv2_authorizer.entra
+aws_apigatewayv2_integration.api
+aws_apigatewayv2_route.app["DELETE /tasks/{id}"]
+aws_apigatewayv2_route.app["GET /files"]
+aws_apigatewayv2_route.app["GET /files/{id}/download"]
+aws_apigatewayv2_route.app["GET /tasks"]
+aws_apigatewayv2_route.app["PATCH /tasks/{id}"]
+aws_apigatewayv2_route.app["POST /files/uploads"]
+aws_apigatewayv2_route.app["POST /tasks"]
+aws_apigatewayv2_stage.app
+aws_cloudwatch_log_group.lambda["api"]
+aws_cloudwatch_log_group.lambda["file-processor"]
+aws_dynamodb_table.app
+aws_lambda_function.app["api"]
+aws_lambda_function.app["file-processor"]
+aws_lambda_permission.api
+aws_lambda_permission.s3
+aws_s3_bucket.upload
+aws_s3_bucket_cors_configuration.upload
+aws_s3_bucket_notification.upload
+aws_s3_bucket_public_access_block.upload
+aws_s3_bucket_server_side_encryption_configuration.upload
+aws_s3_bucket_versioning.upload
+aws_secretsmanager_secret.metadata

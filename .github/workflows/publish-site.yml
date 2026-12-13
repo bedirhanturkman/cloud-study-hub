@@ -1,0 +1,42 @@
+name: Publish frontend
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions: {}
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    concurrency: cloud-study-hub-site
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 26.15.0
+      - name: Build for the production API
+        working-directory: frontend
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          VITE_GA4_ID: ${{ vars.GA4_ID }}
+          VITE_API_SCOPE: api://10380d0a-d824-41c7-98b2-196065584989/access_as_user
+          VITE_FRONTEND_CLIENT_ID: 06c44ea5-1b0f-435b-8bee-415ec232151b
+        run: |
+          [[ "$VITE_API_URL" == 'https://rchuarhr1l.execute-api.eu-north-1.amazonaws.com' ]]
+          [[ "$VITE_GA4_ID" =~ ^G-[A-Z0-9]+$ ]]
+          npm ci
+          npm run build
+      - uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Publish using Entra ID
+        shell: pwsh
+        run: ./frontend/publish.ps1
