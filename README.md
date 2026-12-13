@@ -6,7 +6,7 @@ Students sign in with a tenant Microsoft account to organize study tasks and kee
 
 **Demo video — Pending recording and link.**
 
-**Actual cost evidence — Pending dated AWS and Azure screenshots.**
+[Actual costs and budget screenshots](#billing-evidence)
 
 ## Architecture
 
@@ -40,6 +40,16 @@ Azure North Europe provides inexpensive static HTTPS hosting, while Entra suppli
 - **Deletion is permanent.** Cancel leaves the file intact. DELETE `/files/{id}` conditionally marks the caller's exact key as deleting, blocks downloads, purges matching versions and markers, then removes metadata. Retry Delete after an interrupted cleanup. A late signed upload relies on event delivery to remove its orphaned version. Investigate processor failures before assuming all objects are gone.
 
 ## Analytics and validation
+
+The operator observed **21 GA4 Realtime events** during the production walkthrough. The three custom events accounted for 12 of them. The other events were five `page_view` and four `user_engagement` events.
+
+| Custom event | Realtime count | Trigger |
+| --- | ---: | --- |
+| `create_task` | 4 | Task created |
+| `complete_task` | 6 | Task marked complete |
+| `upload_file` | 2 | Upload transferred to S3 |
+
+![GA4 Realtime showing all five event counts for Cloud Study Hub](docs/evidence/ga4-realtime.png)
 
 [React](frontend/src/main.jsx) emits `create_task`, `complete_task` and `upload_file` after successful actions. Upload measures transfer, not processing. The custom calls pass no task titles, filenames, identities, credentials or URLs. Review actual network payloads separately, including automatically collected page context.
 
@@ -81,6 +91,23 @@ terraform plan -input=false -lock-timeout=60s -out=.terraform/review.tfplan
 7. After the first AWS deployment, initialize an **empty** HMAC secret once. Verify account, ARN and absence of versions. Generate 32 cryptographically random bytes in memory and send SecretBinary directly via the SDK with debug logging disabled. Verify AWSCURRENT using metadata only. Existing installations must skip initialization. Never send key material through Terraform, shell arguments, logs or GitHub.
 8. Keep publication disabled until the API and secret are ready. Run [site publication](.github/workflows/publish-site.yml) with production review, check HTTPS and CORS, then enable SITE_PUBLISH_ENABLED for subsequent approved releases. Azure publication uses Entra, with shared keys disabled.
 
+### Budget recipient for operator sessions
+
+The [budget stack](infra/budget/main.tf) requires a sensitive string for both actual-cost notifications. Keep Owner on each threshold. Work in a private, short-lived PowerShell session in `infra/budget` after initializing the locked backend. Disable debug logs and transcripts. Use the approved mailbox at the masked prompt. Never put the address in a command, example, variable file, workflow or commit.
+
+```powershell
+$recipient = Read-Host 'Approved budget recipient' -AsSecureString
+try {
+    $env:TF_VAR_budget_alert_email = [System.Net.NetworkCredential]::new('', $recipient).Password
+    terraform plan -input=false -lock-timeout=30s
+} finally {
+    Remove-Item Env:TF_VAR_budget_alert_email -ErrorAction SilentlyContinue
+    $recipient.Dispose()
+}
+```
+
+For a separately authorized update, use the same session wrapper to review and apply the exact saved plan before cleanup. Keep any saved plan private outside the checkout and remove it in the cleanup block. The environment value is plaintext during execution. Terraform marks the input sensitive but the plan, protected remote state and Azure budget can contain the address. Never publish those records or unredacted portal captures. Confirm both recipients by role and count, then check for no changes.
+
 ### Actions and manual setup
 
 - Configure GitHub plan and production environments with required reviewers, no admin bypass and production restricted to main. Set AWS_ROLE_ARN and AZURE_CLIENT_ID per environment, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID at repository level, API_URL and GA4_ID in production, and SITE_PUBLISH_ENABLED at repository level. These identifiers are not credentials. Protect main with `checks`, `terraform (aws)` and `terraform (azure)`.
@@ -94,9 +121,36 @@ terraform plan -input=false -lock-timeout=60s -out=.terraform/review.tfplan
 
 ## Costs and contribution
 
-Target below USD 30 for the project. Light use with one secret, under 1 GB stored and low traffic is estimated at USD 1–2 per month. Versions, logs, requests and transfer affect the bill. Both monthly budgets are USD 5. Alerts do not stop spending. On 13 December 2026 AWS Budgets reported USD 0.001 and Azure Cost Management USD 0.000089672 month to date. These account-level snapshots can lag. See [billing evidence instructions](docs/SUBMISSION.md).
+The project target is below USD 30. Light use with one secret, under 1 GB stored and low traffic is estimated at USD 1–2 per month. Versions, logs, requests and transfer affect the bill.
 
-**Contributions.** Repository owner @bedirhanturkman configured GitHub environments and variables, set up GA4, reviewed deployments and performed live user and analytics tests. Implementation, infrastructure, testing and documentation were developed with AI assistance. Confirm team membership and any additional contributions before submission.
+### Billing evidence
+
+The screenshots show rounded portal values. The API column records separate month-to-date readings from 13 December 2026. Reporting periods, service calculations and credits can differ. Billing data can lag and account totals may include unrelated usage. These snapshots do not establish a final invoice. Both monthly USD 5 budgets send alerts without stopping spending.
+
+| Provider | Portal display and reporting period | API snapshot in USD |
+| --- | --- | ---: |
+| AWS Cost Explorer | `-$0,00` (rounded to zero), 13 Nov–13 Dec 2026 | 0.001 (AWS Budgets) |
+| Azure Cost Analysis | Less than USD 0.01, December 2026 | 0.000089672 (Azure Cost Management) |
+
+#### AWS
+
+![AWS Cost Explorer with reporting period, total and service chart](docs/evidence/aws-cost.png)
+
+The monthly USD 5 budget has actual spend alerts above 85% and 100% and a forecast alert above 100%. The recipient is **Verified**. This confirms registration, not delivery of a threshold alert.
+
+![AWS verified recipient and three budget alerts](docs/evidence/aws-budget.png)
+
+#### Azure
+
+![Azure December actual cost and service breakdown](docs/evidence/azure-cost.png)
+
+CloudStudyHub-Budget tracks USD 5 monthly. The Azure API confirmed enabled actual-cost alerts at 80% (USD 4) and 100% (USD 5). Both retained Owner and gained one explicit email recipient in place. The budget was provisioned after initial application resources. The displayed budget period does not prove earlier alert coverage.
+
+![Azure monthly budget with both thresholds and redacted recipient](docs/evidence/azure-budget.png)
+
+### Contributions
+
+This is an individual project. Repository owner @bedirhanturkman configured GitHub environments and variables, set up GA4, reviewed deployments and performed live user and analytics tests. Implementation, infrastructure, testing and documentation were developed with AI assistance.
 
 ## Cleanup after assessment
 

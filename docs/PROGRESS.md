@@ -1,5 +1,25 @@
 # Cloud Study Hub Progress
 
+## 2026-12-13 — Submission evidence for draft PR #3
+
+Added redacted [AWS costs](evidence/aws-cost.png), [AWS verification and alerts](evidence/aws-budget.png), [Azure costs](evidence/azure-cost.png) and [Azure alerts](evidence/azure-budget.png). Portal totals round to zero on AWS and below USD 0.01 on Azure. The earlier API snapshots were USD 0.001 and USD 0.000089672 respectively. These figures have different reporting scopes and may lag. Azure alert timing remains an exception.
+
+The [GA4 screenshot](evidence/ga4-realtime.png) confirms all 21 events including 4 create_task, 6 complete_task and 2 upload_file. The author confirmed this is an individual project. The video link is still pending. Local checks passed 13 tests, frontend build and production dependency audit. AWS application, Azure application, Access and Budget validated and planned with no changes. No deployment or destructive operation was performed during evidence preparation.
+
+## 2026-12-13 — Budget recipient update verified
+
+The approved saved plan updated CloudStudyHub-Budget in place (0 added, 1 changed, 0 destroyed). Only contact_emails changed. The Azure API confirmed monthly USD 5, both enabled actual-cost thresholds at 80% and 100%, Owner retained and one matching explicit recipient per threshold. A locked follow-up plan returned no changes (exit 0). The process environment input and temporary plan were cleared. No production application changes. This verifies configuration, not actual delivery. Redact recipient details before sharing portal evidence.
+
+See [secure deployment input](../README.md#budget-recipient-for-operator-sessions) and [cleanup](SUBMISSION.md#cleanup).
+
+## 2026-12-13 — Budget recipient review before approval
+
+The operator completed AWS budget email verification and confirmed Verified status and all three thresholds in the portal. This verifies the subscription, not delivery of a threshold alert.
+
+Azure's live monthly USD 5 budget matched the original Terraform notifications. Actual 80% and 100% were enabled with Owner as the only contact role and no explicit emails or action groups. The operator has a direct subscription Owner assignment. The directory mail field was empty. Role-based delivery remains unverified.
+
+Proposed only: retain Owner and add one explicit recipient to both thresholds through a sensitive session input (TF_VAR_budget_alert_email). The budget stack now requires this input for planning. Formatting and validation passed. The preview showed one in-place budget update, zero creates and zero destroys. No address or saved plan was written to the repository. No apply or production changes. A future apply would store the recipient in Azure and protected Terraform state.
+
 ## 2026-12-13 — Final user acceptance and submission review
 
 The operator reported successful Entra sessions, dashboard, task CRUD, progress and persistence, PDF processing, download, canceled deletion and permanent deletion with a second file visible immediately afterward. Realtime showed 21 events including 4 create_task, 6 complete_task and 2 upload_file. A screenshot is held by the operator. Payload inspection remains separate.
@@ -122,7 +142,7 @@ Light-demo budget remains roughly USD 1–2/month combined for one secret, low r
 
 ## 2026-12-12 — Entra auth applied; application developed locally
 
-Applied the reviewed four-create auth plan. Graph checks confirmed the single-tenant API and SPA, delegated access_as_user scope and SPA preauthorization, v2 tokens and no password credentials. Issuer: https://login.microsoftonline.com/b8b7ef8c-e69e-47a0-a46a-64c5436ee347/v2.0 ; audience: 10380d0a-d824-41c7-98b2-196065584989. The encrypted S3 auth state exists; the lock was released and the follow-up plan reported no changes. Existing bootstrap and OIDC resources were not reapplied.
+Applied the reviewed four-create auth plan. Graph checks confirmed the single-tenant API and SPA, delegated access_as_user scope and SPA preauthorization, v2 tokens and no password credentials. Issuer: https://login.microsoftonline.com/[tenant]/v2.0 ; audience: [API client ID]. The encrypted S3 auth state exists; the lock was released and the follow-up plan reported no changes. Existing bootstrap and OIDC resources were not reapplied.
 
 Installed official Node.js Lithium LTS 26.15.0 via WinGet after checking the MSI checksum against upstream. npm 11.21.3; a single node executable resolves on PATH.
 
@@ -201,7 +221,7 @@ Terraform bootstrap foundation is being prepared. No cloud application resources
 - Terraform was discoverable but could not be executed by the current sandbox due to access restrictions.
 - With the authorized Terraform executable, `fmt -check` and `validate` succeeded.
 - `terraform init` succeeded and generated the provider lock file with AWS `6.75.0`, AzureRM `4.81.0`, and Random `3.9.1`.
-- A read-only plan resolved the AWS caller identity successfully as account `906635433820`.
+- A read-only plan resolved the AWS caller identity successfully as account `[account]`.
 - The plan could not complete because the Azure CLI profile was inaccessible and the Azure provider did not return; the pending plan was stopped. No apply was run and no cloud resource was created.
 - After dynamically setting `ARM_SUBSCRIPTION_ID` and `ARM_TENANT_ID` from Azure CLI, the full read-only plan completed successfully.
 - Current bootstrap plan: 9 to add, 0 to change, 0 to destroy.

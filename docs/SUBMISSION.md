@@ -1,14 +1,12 @@
 # Submission and retirement guide
 
-## Evidence to capture
+## Evidence available for the recording
 
-Use the project period starting 12 December 2026 through the final evidence date. Show dates, currency, scope type, actual total and service breakdown. Preserve small amounts and rounding. Identify credits or other workloads rather than attributing entire accounts to the app. Redact account and subscription IDs, usernames, email addresses, contacts and unrelated resources. Never include credentials, state, signed links or raw request logs.
-
-1. **AWS cost.** Billing and Cost Management → Cost Explorer → Cost and usage. Set the date range and daily granularity. Choose Unblended cost, group by Service and show the total with the estimated flag. Compare credits and current AWS Budgets spend. Retain both if rounded differently.
-2. **AWS alerts.** Billing and Cost Management → Budgets → select the project monthly USD 5 budget → Alerts. Capture amount, period, spend and thresholds for actual 85% and 100%, forecast 100%. Hide recipients.
-3. **Azure cost.** Cost Management + Billing → Cost Management → Cost analysis. Select the correct subscription scope, actual cost and date range. Show accumulated cost and group by service. Capture an additional resource group view if needed to separate project costs.
-4. **Azure alerts.** Under the same subscription choose Budgets → CloudStudyHub-Budget. Show USD 5 monthly, actual 80% and 100% and Owner role without personal contact data.
-5. Review the GA4 screenshot for personal data. Attach sanitized images and replace README placeholders with relative links after checking them in the PR preview. Billing can lag. Budgets notify rather than stop services.
+- [AWS Cost Explorer](evidence/aws-cost.png) shows 13 November–13 December 2026 and a rounded total of negative zero. [AWS Budgets](evidence/aws-budget.png) shows Verified and three thresholds on a USD 5 budget.
+- [Azure Cost Analysis](evidence/azure-cost.png) shows December actual cost below USD 0.01. [Azure budget](evidence/azure-budget.png) shows USD 5 monthly, the 80% and 100% thresholds and a masked recipient. The API confirmed that Owner was retained.
+- Use the [billing table](../README.md#billing-evidence) for the separate API snapshots. Show the actual reporting periods and explain billing lag, alert timing and why alerts do not cap spending.
+- Show the live GA4 Realtime panel after triggering all three custom events. If reporting is delayed, show the [reviewed GA4 capture](evidence/ga4-realtime.png) and identify it as the earlier 21-event test.
+- Share only the flattened copies in this directory's evidence folder. Keep originals, addresses, IDs, state, signed links and raw requests out of the video and repository.
 
 ## Recording checklist
 
@@ -31,6 +29,8 @@ Use the project period starting 12 December 2026 through the final evidence date
 | 09:00–09:45 | Four billing images, USD 30 target, cleanup order and improvement opportunity such as privacy-safe per-route metrics |
 
 ## Cleanup
+
+For **budget** operations, including a future destroy plan, use the [masked PowerShell input and finally block](../README.md#budget-recipient-for-operator-sessions) from a private operator session. Supply the current approved recipient through TF_VAR_budget_alert_email only for that stack. For teardown review replace the plan command inside the block with `terraform plan -destroy -input=false -lock-timeout=60s`. Repeat the wrapper for a separately authorized destroy. Keep state locking enabled, clear the variable even on failure and treat plans, state versions and backups as private. Keep alerts active until the cost review is complete.
 
 **Future procedure only.** After the demo, grading access and evidence retention are complete, obtain explicit approval. Never run this as part of a documentation PR.
 
