@@ -1,5 +1,34 @@
 # Cloud Study Hub Progress
 
+## 2026-12-13 — Secure file deletion proposed, not deployed
+
+The user confirmed production sign-in, dashboard, task creation/listing/deletion and PDF upload through ready status. Download, sign-out, task editing/completion, analytics and live deletion still need evidence.
+
+DELETE /files/{id} uses the existing gateway JWT and delegated scope. An atomic DynamoDB condition checks the caller partition and reconstructed storage key. The deleting state blocks downloads and processor updates. Exact-key version and marker removal precedes conditional metadata deletion. Retry Delete after partial failures. An ObjectCreated event for a late presigned upload with missing or deleting metadata removes only that event version in the UUID namespace. This relies on event delivery. Monitor processor errors.
+
+Local tests passed (11), production build passed and npm reported zero production vulnerabilities. The AWS application plan adds one route and updates both functions from the shared package. No destroys. The proposed API role needs version listing by scoped prefix and both functions need version deletion on upload paths only. No CI grant changes. Obtain separate approval for Access apply, merge and production. Test cancellation, ownership, successful deletion, refresh and download denial using disposable files after deployment.
+
+## 2026-12-13 — Production live
+
+[PR #4](https://github.com/bedirhanturkman/cloud-study-hub/pull/4) passed all three checks. Main commit 68df23766fecb150117965b3b598ef841dc4fc35 passed [reviewed production deployment](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49063290687). The exact 11 approved creates comprised one integration, seven routes, two invocation grants and one S3 notification. Both Lambda hashes stayed unchanged. AWS application now manages 25 resources. AWS, Azure, Access and Budget plans showed no changes afterward.
+
+After checking for zero versions, the operator generated a 32-byte key in memory and wrote it directly to Secrets Manager. One AWSCURRENT version was verified. Both roles passed simulated secret reads. The initial gated publish was skipped, then [manual OIDC publication](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49063493551) succeeded with shared keys disabled. SITE_PUBLISH_ENABLED was enabled afterward.
+
+### Current assignment evidence
+
+| Area | Verified | Pending evidence |
+| --- | --- | --- |
+| CI/CD and IaC | PR plan, eight tests, build, audit, secret scan, reviewed main deployment | Review scope guard before future infrastructure updates |
+| Azure React and Entra | HTTPS HTML, JS and CSS 200, redirect and MSAL settings | Sign in, dashboard, sign out |
+| AWS HTTP API | Seven scoped JWT routes, CORS 204, absent and invalid credentials 401 | Authenticated browser requests from Azure |
+| Lambda and DynamoDB | Two active functions, seven-day logs, active table | Create, edit, complete, reload and delete a task |
+| Private files and vault | Anonymous S3 403, public block, AES256, versions, ObjectCreated trigger and initialized secret | Upload benign PDF/PNG/JPG, confirm processor invocation, ready status, signed metadata validation and matching download |
+| Analytics | Production GA4 ID and three event names, no custom payload in source | Check collect requests for sensitive data and confirm create_task, complete_task and upload_file in Realtime |
+| Costs and submission | USD 5 budgets on each cloud. AWS reported USD 0.00 and Azure USD 0.000031672 month to date, subject to lag | Dated billing and alert screenshots, demo video and final evidence review |
+
+Draft PR #3 stays open. Reconcile its older deployment and assignment sections against this main-based record before review. Earlier entries below describe historical states.
+
+
 ## 2026-12-13 — Recovery prepared, no application apply
 
 Access apply updated only the two supplemental CI policies. CloudWatch tag reads now target the exact two group ARNs and S3 tag reads target only the private upload bucket. IAM simulations allowed both groups but reported explicit deny for S3. A successful Terraform refresh alone does not establish that every S3 tag operation is allowed.
@@ -226,6 +255,8 @@ The bootstrap resources are low-volume state storage only: one small S3 bucket a
 The operator added ListVersionsByFunction to the two CI roles for the two study functions only. Both healthy functions were untainted after verifying an encrypted backup. The shared archive now specifies 0644 so that the Windows build matches both deployed Lambda packages without changing source or provider versions. SHA-256 on Windows and in AWS was 98204a3b7a0c6c893e83c898d47b3f419d80f81eb8f78622de29b537b1b55fc5.
 
 The Windows plan returned no-op for both functions. The [release guard](../.github/check-release.sh) accepts no changes or the exact [11 AWS create actions](../.github/recovery-aws-resources.txt) for one integration, seven routes, two invocation permissions and one S3 notification. The Linux PR job prints the archive digest alongside the plan counts. Production deployment, HMAC initialization and site publication are still pending.
+
+[PR #4](https://github.com/bedirhanturkman/cloud-study-hub/pull/4) at bd5315b passed [all three checks](https://github.com/bedirhanturkman/cloud-study-hub/actions/runs/49062903994). The Linux digest matched Windows and both live functions. Both AWS plans reported 11 creates, zero updates and zero deletes. Azure, Access and Budget were unchanged. Eight tests passed, the build succeeded and the audit and credential checks passed. The waiting plan run for draft PR #3 was canceled to free the shared queue. The draft remains open.
 
 ## Historical assignment traceability status
 

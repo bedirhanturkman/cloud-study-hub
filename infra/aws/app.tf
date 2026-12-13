@@ -136,7 +136,7 @@ resource "aws_apigatewayv2_integration" "api" {
   payload_format_version = "2.0"
 }
 resource "aws_apigatewayv2_route" "app" {
-  for_each             = toset(["GET /tasks", "POST /tasks", "PATCH /tasks/{id}", "DELETE /tasks/{id}", "GET /files", "POST /files/uploads", "GET /files/{id}/download"])
+  for_each             = toset(["GET /tasks", "POST /tasks", "PATCH /tasks/{id}", "DELETE /tasks/{id}", "GET /files", "POST /files/uploads", "GET /files/{id}/download", "DELETE /files/{id}"])
   api_id               = aws_apigatewayv2_api.app.id
   route_key            = each.value
   authorization_type   = "JWT"
