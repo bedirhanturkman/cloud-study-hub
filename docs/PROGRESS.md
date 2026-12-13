@@ -1,5 +1,11 @@
 # Cloud Study Hub Progress
 
+## 2026-12-13 — English demo submitted for final review
+
+The author recorded and uploaded the [English demo](https://youtu.be/0km4QN41mso). The watch page resolved without sign-in, reported playable status and listed 9 minutes 27 seconds, within the ten-minute limit. This check did not review the full audiovisual content. It supersedes the earlier pending video entries.
+
+The public repository, five redacted evidence files, individual contribution and original assignment checklist were reviewed for [PR #3](https://github.com/bedirhanturkman/cloud-study-hub/pull/3). Local tests passed 13/13, the production build succeeded and the production dependency audit reported zero vulnerabilities. The Azure budget timing exception remains documented. The live environment is retained pending separate cleanup authorization.
+
 ## 2026-12-13 — Submission evidence for draft PR #3
 
 Added redacted [AWS costs](evidence/aws-cost.png), [AWS verification and alerts](evidence/aws-budget.png), [Azure costs](evidence/azure-cost.png) and [Azure alerts](evidence/azure-budget.png). Portal totals round to zero on AWS and below USD 0.01 on Azure. The earlier API snapshots were USD 0.001 and USD 0.000089672 respectively. These figures have different reporting scopes and may lag. Azure alert timing remains an exception.

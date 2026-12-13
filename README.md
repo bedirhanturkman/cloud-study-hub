@@ -4,7 +4,9 @@
 
 Students sign in with a tenant Microsoft account to organize study tasks and keep private study files. Create, edit, complete and delete tasks, track progress, or upload a PDF, PNG or JPEG up to 10 MiB. Files show processing status before download.
 
-**Demo video — Pending recording and link.**
+## English project demo
+
+**[Watch Cloud Study Hub on YouTube (9 min 27 sec)](https://youtu.be/0km4QN41mso)**
 
 [Actual costs and budget screenshots](#billing-evidence)
 

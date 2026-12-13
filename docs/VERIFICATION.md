@@ -47,6 +47,7 @@ Scope follows the original instructor brief supplied by the operator. Completed 
 | Manual resources explained | Completed | [Manual setup](../README.md#actions-and-manual-setup) |
 | Contributions | Completed | [Individual project and operator contributions](../README.md#contributions) confirmed by the author |
 | Actual cost screenshots | Completed | [AWS](evidence/aws-cost.png) and [Azure](evidence/azure-cost.png). See [portal rounding and API readings](../README.md#billing-evidence) |
-| Video link, maximum ten minutes | Pending | [Recording plan](SUBMISSION.md) |
+| Video link, maximum ten minutes | Completed | [English demo](https://youtu.be/0km4QN41mso) resolved without sign-in. YouTube duration metadata showed 9 min 27 sec |
+| Video coverage of the instructor's requested segments | Partially Verified | The author confirmed recording and upload. The [outline](SUBMISSION.md) maps to the brief. Full playback, audio and segment coverage were not independently reviewed |
 | Cleanup instructions | Completed | [Runbook](SUBMISSION.md#cleanup) |
 | Destroy after demo when no longer needed | Pending | Requires retained evidence and separate authorization |

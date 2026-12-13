@@ -1,6 +1,14 @@
 # Submission and retirement guide
 
-## Evidence available for the recording
+## Final submission
+
+- [Public repository](https://github.com/bedirhanturkman/cloud-study-hub) and [README](../README.md)
+- [English demo on YouTube](https://youtu.be/0km4QN41mso) · 9 minutes 27 seconds according to the watch page
+- [Assignment checklist](VERIFICATION.md) and [submission PR checks](https://github.com/bedirhanturkman/cloud-study-hub/pull/3/checks)
+
+The author recorded and uploaded the demo. The link resolved without sign-in during the submission check. The timing table below is the original recording plan. It does not describe verified chapters in the final cut.
+
+## Supporting evidence
 
 - [AWS Cost Explorer](evidence/aws-cost.png) shows 13 November–13 December 2026 and a rounded total of negative zero. [AWS Budgets](evidence/aws-budget.png) shows Verified and three thresholds on a USD 5 budget.
 - [Azure Cost Analysis](evidence/azure-cost.png) shows December actual cost below USD 0.01. [Azure budget](evidence/azure-budget.png) shows USD 5 monthly, the 80% and 100% thresholds and a masked recipient. The API confirmed that Owner was retained.
@@ -8,7 +16,7 @@
 - Show the live GA4 Realtime panel after triggering all three custom events. If reporting is delayed, show the [reviewed GA4 capture](evidence/ga4-realtime.png) and identify it as the earlier 21-event test.
 - Share only the flattened copies in this directory's evidence folder. Keep originals, addresses, IDs, state, signed links and raw requests out of the video and repository.
 
-## Recording checklist
+## Original recording checklist and planned timings
 
 - Use a clean browser profile, hide bookmarks, notifications and autofill, and pre-authenticate cloud consoles. Prepare a tenant demo session. Pause capture when entering credentials or using MFA. Never show secrets, account menus, signed URLs, browser network details, state or full plans.
 - Pre-open the diagram, app, aggregate DynamoDB metrics, S3 notification configuration, Lambda metrics, GA4 Realtime, relevant Terraform and workflow source, PR checks and successful main runs. Show Secrets Manager metadata only. Prepare the four sanitized cost images.
